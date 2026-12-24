@@ -1,0 +1,51 @@
+{
+  "MoveAndAttackOnce": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": ["Activate"]
+  },
+  "Activate": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": 18,
+    "pre_delay": 0,
+    "post_delay": 100,
+    "next": ["MoveDown"]
+  },
+  "MoveDown": {
+    "recognition": "DirectHit",
+    "action": "KeyDown",
+    "key": 87,
+    "auto_up": true,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["MoveRelease"]
+  },
+  "MoveRelease": {
+    "recognition": "DirectHit",
+    "action": "KeyUp",
+    "key": 87,
+    "pre_delay": 700,
+    "post_delay": 150,
+    "next": ["AttackDown"]
+  },
+  "AttackDown": {
+    "recognition": "DirectHit",
+    "action": "TouchDown",
+    "contact": 0,
+    "target": [853, 480],
+    "auto_up": true,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": ["AttackUp"]
+  },
+  "AttackUp": {
+    "recognition": "DirectHit",
+    "action": "TouchUp",
+    "contact": 0,
+    "target": [853, 480],
+    "pre_delay": 200,
+    "post_delay": 0,
+    "next": []
+  }
+}

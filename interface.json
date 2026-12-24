@@ -1,0 +1,172 @@
+{
+  "interface_version": 2,
+  "name": "alden-ring-maa",
+  "label": "ELDEN RING - MAA",
+  "title": "ELDEN RING - MAA v0.1.0",
+  "version": "0.1.0",
+  "license": "MIT",
+  "welcome": "这是单机游戏的本地输入可行性验证项目。只绑定标题为 ELDEN RING 的窗口；点击开始任务后会执行一次短距离移动和一次轻攻击，不做循环刷取。",
+  "description": "MaaFramework 6.0.0 Win32 控制器可行性验证：绑定本机 ELDEN RING 窗口，通过窗口消息发送单次移动与攻击。",
+  "controller": [
+    {
+      "name": "ELDEN_RING_PC",
+      "label": "ELDEN RING PC 端",
+      "description": "通过 Win32 窗口匹配定位本机 ELDEN RING 窗口；PrintWindow 截图，Seize 前台键鼠输入（需游戏窗口处于前台）。",
+      "type": "Win32",
+      "display_short_side": 720,
+      "permission_required": true,
+      "win32": {
+        "class_regex": "ELDEN RING.*",
+        "window_regex": "ELDEN RING",
+        "screencap": "PrintWindow",
+        "mouse": "Seize",
+        "keyboard": "Seize"
+      }
+    }
+  ],
+  "resource": [
+    {
+      "name": "Default",
+      "label": "默认 PC 资源",
+      "description": "ELDEN RING 单次移动 / 攻击验证流程。",
+      "path": [
+        "resource"
+      ],
+      "controller": [
+        "ELDEN_RING_PC"
+      ]
+    }
+  ],
+  "group": [
+    {
+      "name": "probe",
+      "label": "准备 / 调试",
+      "default_expand": true
+    }
+  ],
+  "task": [
+    {
+      "name": "Move And Attack Once",
+      "label": "0. 移动并攻击一次",
+      "entry": "MoveAndAttackOnce",
+      "default_check": true,
+      "group": [
+        "probe"
+      ],
+      "description": "单次验证：置顶并聚焦游戏窗口，按住 W 约 0.7 秒前进，松开后按一次鼠标左键轻攻击，然后结束。不会循环执行，也不会读取或修改游戏内存。",
+      "option": [
+        "Move Key",
+        "Move Duration",
+        "Attack Key"
+      ]
+    }
+  ],
+  "option": {
+    "Move Key": {
+      "type": "select",
+      "label": "移动方向",
+      "description": "选择单次移动使用的方向键（Win32 VK 键码）。",
+      "default_case": "W",
+      "cases": [
+        {
+          "name": "W",
+          "label": "W 前进",
+          "pipeline_override": {
+            "MoveDown": { "key": 87 },
+            "MoveRelease": { "key": 87 }
+          }
+        },
+        {
+          "name": "S",
+          "label": "S 后退",
+          "pipeline_override": {
+            "MoveDown": { "key": 83 },
+            "MoveRelease": { "key": 83 }
+          }
+        },
+        {
+          "name": "A",
+          "label": "A 左移",
+          "pipeline_override": {
+            "MoveDown": { "key": 65 },
+            "MoveRelease": { "key": 65 }
+          }
+        },
+        {
+          "name": "D",
+          "label": "D 右移",
+          "pipeline_override": {
+            "MoveDown": { "key": 68 },
+            "MoveRelease": { "key": 68 }
+          }
+        }
+      ]
+    },
+    "Move Duration": {
+      "type": "select",
+      "label": "移动时长",
+      "description": "按住方向键的时长，修改 MoveRelease 节点前的延迟。",
+      "default_case": "700ms",
+      "cases": [
+        {
+          "name": "400ms",
+          "label": "短步 0.4 秒",
+          "pipeline_override": {
+            "MoveRelease": { "key": 87, "pre_delay": 400 }
+          }
+        },
+        {
+          "name": "700ms",
+          "label": "默认 0.7 秒",
+          "pipeline_override": {
+            "MoveRelease": { "key": 87, "pre_delay": 700 }
+          }
+        },
+        {
+          "name": "1200ms",
+          "label": "长步 1.2 秒",
+          "pipeline_override": {
+            "MoveRelease": { "key": 87, "pre_delay": 1200 }
+          }
+        }
+      ]
+    },
+    "Attack Key": {
+      "type": "select",
+      "label": "攻击键",
+      "description": "选择单次攻击输入；默认鼠标左键（右键对应轻攻击/防御按你的键位而定）。",
+      "default_case": "LMB",
+      "cases": [
+        {
+          "name": "LMB",
+          "label": "鼠标左键",
+          "pipeline_override": {
+            "AttackDown": { "contact": 0 },
+            "AttackUp": { "contact": 0 }
+          }
+        },
+        {
+          "name": "RMB",
+          "label": "鼠标右键",
+          "pipeline_override": {
+            "AttackDown": { "contact": 1 },
+            "AttackUp": { "contact": 1 }
+          }
+        }
+      ]
+    }
+  },
+  "preset": [
+    {
+      "name": "probe_once",
+      "label": "单次验证",
+      "default_check": true,
+      "task": [
+        {
+          "name": "Move And Attack Once",
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Machine-local UI, runtime state, screenshots, and downloads
+.local/
+debug/
+logs/
+screenshots/
+*.log
+
+# IDE / UI generated files
+.idea/
+__pycache__/
+resource/mfa_layout.json
