@@ -1,0 +1,166 @@
+{
+  "FarmLoopStart": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "ResetOpenMap"
+    ]
+  },
+  "ResetOpenMap": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": [
+      77
+    ],
+    "pre_delay": 0,
+    "post_delay": 300,
+    "next": [
+      "WaitMap"
+    ]
+  },
+  "WaitMap": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "map_title.png"
+    ],
+    "roi": [
+      20,
+      12,
+      150,
+      56
+    ],
+    "threshold": 0.8,
+    "timeout": 8000,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "OpenGraceList"
+    ]
+  },
+  "OpenGraceList": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": [
+      70
+    ],
+    "pre_delay": 0,
+    "post_delay": 300,
+    "next": [
+      "WaitGraceList"
+    ]
+  },
+  "WaitGraceList": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "grace_list.png"
+    ],
+    "roi": [
+      140,
+      60,
+      180,
+      70
+    ],
+    "threshold": 0.8,
+    "timeout": 8000,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "ConfirmTeleport"
+    ]
+  },
+  "ConfirmTeleport": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": [
+      13
+    ],
+    "pre_delay": 0,
+    "post_delay": 300,
+    "next": [
+      "WaitTeleportConfirm"
+    ]
+  },
+  "WaitTeleportConfirm": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "teleport_confirm.png"
+    ],
+    "roi": [
+      330,
+      330,
+      330,
+      120
+    ],
+    "threshold": 0.8,
+    "timeout": 8000,
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "AcceptTeleport"
+    ]
+  },
+  "AcceptTeleport": {
+    "recognition": "DirectHit",
+    "action": "ClickKey",
+    "key": [
+      13
+    ],
+    "pre_delay": 0,
+    "post_delay": 500,
+    "next": [
+      "WaitInitial"
+    ]
+  },
+  "WaitInitial": {
+    "recognition": "TemplateMatch",
+    "template": [
+      "hud_bars.png"
+    ],
+    "roi": [
+      40,
+      10,
+      180,
+      90
+    ],
+    "threshold": 0.8,
+    "timeout": 30000,
+    "pre_delay": 0,
+    "post_delay": 1500,
+    "next": [
+      "LoopGate",
+      "Finish"
+    ]
+  },
+  "LoopGate": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": [
+      "RoundPlay"
+    ]
+  },
+  "Finish": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "pre_delay": 0,
+    "post_delay": 0,
+    "next": []
+  },
+  "RoundPlay": {
+    "recognition": "DirectHit",
+    "action": "Command",
+    "exec": "pyw",
+    "args": [
+      "{RESOURCE_DIR}/tools/replay_macro.py",
+      "{RESOURCE_DIR}/data/round.json"
+    ],
+    "pre_delay": 0,
+    "post_delay": 150,
+    "next": [
+      "ResetOpenMap"
+    ]
+  }
+}

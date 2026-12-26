@@ -2,11 +2,11 @@
   "interface_version": 2,
   "name": "alden-ring-maa",
   "label": "ELDEN RING - MAA",
-  "title": "ELDEN RING - MAA v0.1.0",
-  "version": "0.1.0",
+  "title": "ELDEN RING - MAA v0.2.0",
+  "version": "0.2.0",
   "license": "MIT",
-  "welcome": "这是单机游戏的本地输入可行性验证项目。只绑定标题为 ELDEN RING 的窗口；点击开始任务后会执行一次短距离移动和一次轻攻击，不做循环刷取。",
-  "description": "MaaFramework 6.0.0 Win32 控制器可行性验证：绑定本机 ELDEN RING 窗口，通过窗口消息发送单次移动与攻击。",
+  "welcome": "单机《艾尔登法环》崖边法术刷卢恩循环脚本。只绑定标题为 ELDEN RING 的窗口，不读写游戏内存、不修改游戏文件。开始前请让游戏处于主画面（未打开任何菜单）。",
+  "description": "通过 Win32 Seize 前台键鼠输入执行固定循环：启动传送复位一次 → 镜头左转固定距离 → 按 W 固定次数走到崖边 → V 锁定并左键点击 3 次（间隔 0.5 秒）→ 等待 3 秒 → 传送复位，重复指定轮数。",
   "controller": [
     {
       "name": "ELDEN_RING_PC",
@@ -28,7 +28,7 @@
     {
       "name": "Default",
       "label": "默认 PC 资源",
-      "description": "ELDEN RING 单次移动 / 攻击验证流程。",
+      "description": "ELDEN RING 崖边法术刷卢恩循环流程。",
       "path": [
         "resource"
       ],
@@ -39,131 +39,56 @@
   ],
   "group": [
     {
-      "name": "probe",
-      "label": "准备 / 调试",
+      "name": "farm",
+      "label": "刷取",
       "default_expand": true
     }
   ],
   "task": [
     {
-      "name": "Move And Attack Once",
-      "label": "0. 移动并攻击一次",
-      "entry": "MoveAndAttackOnce",
+      "name": "Farm Runes Loop",
+      "label": "崖边法术刷卢恩（循环）",
+      "entry": "FarmLoopStart",
       "default_check": true,
       "group": [
-        "probe"
+        "farm"
       ],
-      "description": "单次验证：置顶并聚焦游戏窗口，按住 W 约 0.7 秒前进，松开后按一次鼠标左键轻攻击，然后结束。不会循环执行，也不会读取或修改游戏内存。",
+      "description": "点击开始后先自动传送复位一次，再循环执行指定轮数。每轮固定：镜头左转 → 按 W 走到崖边 → V 锁定 → 左键 ×3（间隔 0.5 秒）→ 等待 3 秒 → 界面 M / F / Enter / Enter 传送复位。结束后停在出生状态。运行期间请勿操作鼠标键盘，游戏窗口保持前台。",
       "option": [
-        "Move Key",
-        "Move Duration",
-        "Attack Key"
+        "Repeat Count"
       ]
     }
   ],
   "option": {
-    "Move Key": {
-      "type": "select",
-      "label": "移动方向",
-      "description": "选择单次移动使用的方向键（Win32 VK 键码）。",
-      "default_case": "W",
-      "cases": [
+    "Repeat Count": {
+      "type": "input",
+      "label": "重复次数",
+      "description": "要执行的完整轮数（正整数，默认 1）。总传送次数 = 重复次数 + 1（启动复位 1 次）。",
+      "inputs": [
         {
-          "name": "W",
-          "label": "W 前进",
-          "pipeline_override": {
-            "MoveDown": { "key": 87 },
-            "MoveRelease": { "key": 87 }
-          }
-        },
-        {
-          "name": "S",
-          "label": "S 后退",
-          "pipeline_override": {
-            "MoveDown": { "key": 83 },
-            "MoveRelease": { "key": 83 }
-          }
-        },
-        {
-          "name": "A",
-          "label": "A 左移",
-          "pipeline_override": {
-            "MoveDown": { "key": 65 },
-            "MoveRelease": { "key": 65 }
-          }
-        },
-        {
-          "name": "D",
-          "label": "D 右移",
-          "pipeline_override": {
-            "MoveDown": { "key": 68 },
-            "MoveRelease": { "key": 68 }
-          }
+          "name": "count",
+          "label": "重复次数",
+          "default": "1",
+          "pipeline_type": "int",
+          "verify": "^[1-9][0-9]*$",
+          "pattern_msg": "请输入正整数"
         }
-      ]
-    },
-    "Move Duration": {
-      "type": "select",
-      "label": "移动时长",
-      "description": "按住方向键的时长，修改 MoveRelease 节点前的延迟。",
-      "default_case": "700ms",
-      "cases": [
-        {
-          "name": "400ms",
-          "label": "短步 0.4 秒",
-          "pipeline_override": {
-            "MoveRelease": { "key": 87, "pre_delay": 400 }
-          }
-        },
-        {
-          "name": "700ms",
-          "label": "默认 0.7 秒",
-          "pipeline_override": {
-            "MoveRelease": { "key": 87, "pre_delay": 700 }
-          }
-        },
-        {
-          "name": "1200ms",
-          "label": "长步 1.2 秒",
-          "pipeline_override": {
-            "MoveRelease": { "key": 87, "pre_delay": 1200 }
-          }
+      ],
+      "pipeline_override": {
+        "LoopGate": {
+          "max_hit": "{count}"
         }
-      ]
-    },
-    "Attack Key": {
-      "type": "select",
-      "label": "攻击键",
-      "description": "选择单次攻击输入；默认鼠标左键（右键对应轻攻击/防御按你的键位而定）。",
-      "default_case": "LMB",
-      "cases": [
-        {
-          "name": "LMB",
-          "label": "鼠标左键",
-          "pipeline_override": {
-            "AttackDown": { "contact": 0 },
-            "AttackUp": { "contact": 0 }
-          }
-        },
-        {
-          "name": "RMB",
-          "label": "鼠标右键",
-          "pipeline_override": {
-            "AttackDown": { "contact": 1 },
-            "AttackUp": { "contact": 1 }
-          }
-        }
-      ]
+      }
     }
   },
   "preset": [
     {
-      "name": "probe_once",
-      "label": "单次验证",
+      "name": "farm_loop",
+      "label": "默认（重复 1 轮）",
       "default_check": true,
       "task": [
         {
-          "name": "Move And Attack Once",
+          "name": "Farm Runes Loop",
           "enabled": true
         }
       ]
