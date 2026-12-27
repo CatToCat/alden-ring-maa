@@ -79,6 +79,8 @@ winmm.timeBeginPeriod.argtypes = [W.UINT]
 winmm.timeBeginPeriod.restype = W.UINT
 winmm.timeEndPeriod.argtypes = [W.UINT]
 winmm.timeEndPeriod.restype = W.UINT
+k.SetThreadExecutionState.argtypes = [W.DWORD]
+k.SetThreadExecutionState.restype = W.DWORD
 
 INPUT_MOUSE, INPUT_KEYBOARD = 0, 1
 KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, KEYEVENTF_SCANCODE = 0x0001, 0x0002, 0x0008
@@ -87,6 +89,22 @@ BUTTONS = {"left": (0x0002, 0x0004), "right": (0x0008, 0x0010), "middle": (0x002
 REFOCUS_DELAY = 10.0  # 失焦后等待多少秒再尝试找回游戏窗口
 KEY_RELEASE_GRACE = 0.020  # 已按住的键超过计划松开时间最多 20ms，由看门狗强制松开
 HIGH_PRIORITY_CLASS, NORMAL_PRIORITY_CLASS = 0x80, 0x20
+ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED = 0x80000000, 0x00000001, 0x00000002
+
+
+def keep_awake() -> None:
+    # 播放期间阻止系统息屏/睡眠；重放结束或异常退出时恢复系统默认策略
+    try:
+        k.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED)
+    except OSError:
+        pass
+
+
+def allow_sleep() -> None:
+    try:
+        k.SetThreadExecutionState(ES_CONTINUOUS)
+    except OSError:
+        pass
 
 
 def begin_timing() -> None:
@@ -302,6 +320,7 @@ def run(events: list[dict]) -> None:
         restore_logical_keys()  # 恢复时间轴仍处于按住状态的键（如 W），保持位移一致
 
     begin_timing()
+    keep_awake()
     wd = threading.Thread(target=watchdog, name="key-watchdog", daemon=True)
     wd.start()
     try:
@@ -369,6 +388,7 @@ def run(events: list[dict]) -> None:
         stop_watchdog.set()
         wd.join(timeout=1.0)
         release_physical()
+        allow_sleep()
         end_timing()
 
 
